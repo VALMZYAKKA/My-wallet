@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="V-TRADE">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>V-TRADE</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0f12;--panel:#191b20;--panel2:#22252c;--text:#f4f5f7;--muted:#9da3af;--line:#30343d;--green:#63d69a;--red:#ff7474;--accent:#dfe4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:18px 18px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#0e0f12ed;backdrop-filter:blur(14px);z-index:5}
+.brand{font-weight:850;letter-spacing:1.6px;font-size:20px}.sub{color:var(--muted);font-size:11px;margin-top:3px}.wrap{max-width:760px;margin:auto;padding:8px 14px 28px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 16px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 3px;border-radius:12px;font-size:12px}.tab.active{background:#e8ebf0;color:#101114;border-color:#e8ebf0;font-weight:700}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.k{font-size:12px;color:var(--muted)}.v{font-size:21px;font-weight:750;margin-top:6px;letter-spacing:-.4px}.green{color:var(--green)}.red{color:var(--red)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.btn{border:0;border-radius:12px;padding:13px 12px;background:#e8ebf0;color:#111319;font-weight:750;font-size:14px}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#402326;color:#ffb4b4}.btn.small{padding:9px 11px;font-size:12px}
+h2{font-size:17px;margin:8px 0 12px}h3{font-size:14px;margin:0 0 9px}.muted{color:var(--muted)}.empty{color:var(--muted);padding:22px 10px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin:8px 0}.itemtop{display:flex;justify-content:space-between;gap:10px}.itemname{font-weight:750}.meta{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}.rowbtn{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#111318;color:var(--text);padding:12px;border-radius:11px;font:inherit;margin:5px 0 11px;outline:none}textarea{min-height:65px;resize:vertical}label{font-size:12px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .full{grid-column:1/-1}.section{display:none}.section.active{display:block}.pill{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;color:var(--muted)}.profit{font-weight:800}.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.back{color:var(--muted);background:none;border:0;padding:0;font-size:14px}.note{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;width:calc(100% - 28px);max-width:560px;padding:18px}dialog::backdrop{background:#000b}.dialog-actions{display:flex;gap:8px;margin-top:8px}.dialog-actions button{flex:1}
+@media(min-width:650px){.wrap{padding-top:18px}.tabs{max-width:520px}.v{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">V-TRADE</div><div class="sub">ЛИЧНЫЙ УЧЁТ ТЕХНИКИ И ПРИБЫЛИ</div></div><span class="pill" id="status">Локальная база</span></header>
+<div class="wrap">
+<nav class="tabs">
+<button class="tab active" data-tab="home">Обзор</button><button class="tab" data-tab="stock">Склад</button><button class="tab" data-tab="debts">Долги</button><button class="tab" data-tab="stats">Статистика</button>
+</nav>
+<section id="home" class="section active">
+<div class="cards">
+<div class="card"><div class="k">Реализованная прибыль</div><div class="v green" id="profitTotal">0 ₽</div></div>
+<div class="card"><div class="k">Деньги в складе</div><div class="v" id="stockValue">0 ₽</div></div>
+<div class="card"><div class="k">Продано аппаратов</div><div class="v" id="soldCount">0</div></div>
+<div class="card"><div class="k">В наличии</div><div class="v" id="stockCount">0</div></div>
+</div>
+<div class="actions"><button class="btn" onclick="openPhoneForm()">＋ Добавить iPhone</button><button class="btn secondary" onclick="showTab('stock')">📦 Открыть склад</button></div>
+<div class="panel"><div class="topline"><h2>Последние операции</h2><span class="pill">История</span></div><div id="recent"></div></div>
+<div class="panel" style="margin-top:12px"><h3>Резервная копия</h3><div class="note">Данные хранятся в этом браузере на этом iPhone. Скачивай резервную копию время от времени, чтобы не потерять учёт при очистке Safari.</div><div class="actions"><button class="btn secondary" onclick="backup()">Скачать копию</button><button class="btn secondary" onclick="document.getElementById('restoreFile').click()">Восстановить</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)"></div></div>
+</section>
+<section id="stock" class="section">
+<div class="topline"><h2>Склад и сделки</h2><button class="btn small" onclick="openPhoneForm()">＋ Добавить</button></div>
+<div class="formgrid"><div class="full"><input id="search" placeholder="Поиск по модели, IMEI, серийному номеру" oninput="renderStock()"></div><div><select id="filter" onchange="renderStock()"><option value="all">Все устройства</option><option value="stock">В наличии</option><option value="sold">Проданные</option></select></div><div><button class="btn secondary" style="width:100%;margin-top:5px" onclick="exportCSV()">Экспорт Excel / CSV</button></div></div>
+<div id="phones"></div>
+</section>
+<section id="debts" class="section">
+<div class="topline"><h2>Долги и рассрочки</h2><button class="btn small" onclick="openDebtForm()">＋ Добавить</button></div>
+<div class="cards" style="margin-bottom:12px"><div class="card"><div class="k">Остаток к получению</div><div class="v" id="debtRemain">0 ₽</div></div><div class="card"><div class="k">Всего записей</div><div class="v" id="debtCount">0</div></div></div>
+<div id="debtList"></div>
+</section>
+<section id="stats" class="section">
+<h2>Статистика</h2><div class="cards">
+<div class="card"><div class="k">Выручка</div><div class="v" id="revenue">0 ₽</div></div>
+<div class="card"><div class="k">Прибыль</div><div class="v green" id="profit2">0 ₽</div></div>
+<div class="card"><div class="k">Себестоимость проданных</div><div class="v" id="soldCost">0 ₽</div></div>
+<div class="card"><div class="k">Вложено в склад</div><div class="v" id="inventoryCost">0 ₽</div></div>
+</div><div class="panel" style="margin-top:12px"><h3>Продажи</h3><div id="salesBreakdown" class="note"></div></div>
+<div class="actions"><button class="btn secondary" onclick="exportCSV()">Экспорт телефонов</button><button class="btn secondary" onclick="exportDebts()">Экспорт долгов</button></div>
+</section>
+</div>
+<dialog id="phoneDialog"><div class="topline"><h2 id="phoneTitle">Новый iPhone</h2><button class="back" onclick="closeDialog('phoneDialog')">Закрыть ✕</button></div>
+<form id="phoneForm" onsubmit="savePhone(event)">
+<input type="hidden" id="phoneId">
+<div class="formgrid">
+<div class="full"><label>Модель *</label><input id="model" required placeholder="iPhone 15 Pro Max"></div>
+<div><label>Память</label><input id="memory" placeholder="256 GB"></div><div><label>Цвет</label><input id="color" placeholder="Natural Titanium"></div>
+<div class="full"><label>IMEI</label><input id="imei" inputmode="numeric"></div><div class="full"><label>Серийный номер</label><input id="serial"></div>
+<div><label>Дата покупки *</label><input id="buyDate" type="date" required></div><div><label>Цена покупки, ₽ *</label><input id="buyPrice" type="number" min="0" step="1" required></div>
+<div><label>Доп. вложения, ₽</label><input id="extra" type="number" min="0" step="1" value="0"></div><div><label>Заметка</label><input id="phoneNotes" placeholder="Состояние и т.п."></div>
+</div><div class="dialog-actions"><button class="btn" type="submit">Сохранить</button><button class="btn secondary" type="button" onclick="closeDialog('phoneDialog')">Отмена</button></div>
+</form></dialog>
+<dialog id="saleDialog"><div class="topline"><h2>Записать продажу</h2><button class="back" onclick="closeDialog('saleDialog')">Закрыть ✕</button></div><form onsubmit="saveSale(event)"><input type="hidden" id="salePhoneId"><label>Цена продажи, ₽ *</label><input id="salePrice" type="number" min="0" required><label>Расходы при продаже, ₽</label><input id="saleCost" type="number" min="0" value="0"><label>Дата продажи *</label><input id="saleDate" type="date" required><label>Заметка</label><input id="saleNotes"><div class="dialog-actions"><button class="btn">Подтвердить продажу</button><button type="button" class="btn secondary" onclick="closeDialog('saleDialog')">Отмена</button></div></form></dialog>
+<dialog id="debtDialog"><div class="topline"><h2 id="debtTitle">Новый долг</h2><button class="back" onclick="closeDialog('debtDialog')">Закрыть ✕</button></div><form onsubmit="saveDebt(event)"><input type="hidden" id="debtId"><label>Клиент / кому должны *</label><input id="debtPerson" required><label>Описание *</label><input id="debtDesc" required placeholder="Рассрочка за iPhone 14 Pro"><div class="formgrid"><div><label>Сумма, ₽ *</label><input id="debtTotal" type="number" min="0" required></div><div><label>Уже оплачено, ₽</label><input id="debtPaid" type="number" min="0" value="0"></div><div><label>Срок оплаты</label><input id="debtDue" type="date"></div><div><label>Связанный телефон ID (необязательно)</label><input id="debtPhone" type="number" min="1"></div></div><label>Заметки</label><textarea id="debtNotes"></textarea><div class="dialog-actions"><button class="btn">Сохранить</button><button type="button" class="btn secondary" onclick="closeDialog('debtDialog')">Отмена</button></div></form></dialog>
+<dialog id="payDialog"><div class="topline"><h2>Принять оплату</h2><button class="back" onclick="closeDialog('payDialog')">Закрыть ✕</button></div><form onsubmit="addPayment(event)"><input type="hidden" id="payDebtId"><label>Сумма оплаты, ₽</label><input id="payAmount" type="number" min="1" required><div class="dialog-actions"><button class="btn">Записать оплату</button><button type="button" class="btn secondary" onclick="closeDialog('payDialog')">Отмена</button></div></form></dialog>
+<script>
+const KEY='vtrade_db_v1';
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{phones:[],debts:[],nextPhone:1,nextDebt:1}}catch(e){return {phones:[],debts:[],nextPhone:1,nextDebt:1}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const rub=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function showTab(id){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function closeDialog(id){document.getElementById(id).close()}
+function openPhoneForm(id=null){const f=document.getElementById('phoneForm');f.reset();document.getElementById('phoneId').value='';document.getElementById('buyDate').value=today();document.getElementById('extra').value=0;document.getElementById('phoneTitle').textContent=id?'Редактировать iPhone':'Новый iPhone';if(id){let p=db.phones.find(x=>x.id===id);if(!p)return;for(let k of ['model','memory','color','imei','serial','buyDate','buyPrice','extra','phoneNotes'])document.getElementById(k).value=p[k]??'';document.getElementById('phoneId').value=id}document.getElementById('phoneDialog').showModal()}
+function savePhone(e){e.preventDefault();let id=Number(document.getElementById('phoneId').value);let obj={id:id||db.nextPhone,model:model.value.trim(),memory:memory.value.trim(),color:color.value.trim(),imei:imei.value.trim(),serial:serial.value.trim(),buyDate:buyDate.value,buyPrice:Number(buyPrice.value),extra:Number(extra.value||0),phoneNotes:phoneNotes.value.trim(),status:'stock'};if(id){let old=db.phones.find(x=>x.id===id);obj.status=old.status;obj.sale=old.sale;db.phones=db.phones.map(x=>x.id===id?obj:x)}else{db.phones.push(obj);db.nextPhone++}persist();closeDialog('phoneDialog')}
+function openSale(id){salePhoneId.value=id;saleDate.value=today();salePrice.value='';saleCost.value=0;saleNotes.value='';saleDialog.showModal()}
+function saveSale(e){e.preventDefault();let p=db.phones.find(x=>x.id===Number(salePhoneId.value));if(!p||p.status==='sold')return; p.status='sold';p.sale={price:Number(salePrice.value),cost:Number(saleCost.value||0),date:saleDate.value,notes:saleNotes.value.trim()};persist();closeDialog('saleDialog');let pr=p.sale.price-p.buyPrice-p.extra-p.sale.cost;alert('Продажа записана. Прибыль: '+rub(pr))}
+function deletePhone(id){let p=db.phones.find(x=>x.id===id);if(!p)return;if(!confirm('Удалить '+p.model+'? Связанные долги останутся.'))return;db.phones=db.phones.filter(x=>x.id!==id);persist()}
+function reopenPhone(id){let p=db.phones.find(x=>x.id===id);if(!p||!confirm('Вернуть телефон в наличие и удалить запись о продаже?'))return;p.status='stock';delete p.sale;persist()}
+function renderStock(){let q=(document.getElementById('search')?.value||'').toLowerCase(),f=document.getElementById('filter')?.value||'all';let arr=db.phones.filter(p=>(f==='all'||p.status===f)&&[p.model,p.memory,p.color,p.imei,p.serial].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.id-a.id);let root=document.getElementById('phones');if(!arr.length){root.innerHTML='<div class="empty">Ничего не найдено</div>';return}root.innerHTML=arr.map(p=>{let cost=p.buyPrice+p.extra,pr=p.sale?p.sale.price-cost-p.sale.cost:0;return `<div class="item"><div class="itemtop"><div><div class="itemname">#${p.id} · ${esc(p.model)} ${esc(p.memory)} ${esc(p.color)}</div><div class="meta">${p.status==='stock'?'🟢 В наличии':'⚫ Продан'} · Куплен ${esc(p.buyDate)}<br>Покупка ${rub(p.buyPrice)} + вложения ${rub(p.extra)}<br>IMEI: ${esc(p.imei||'—')} · S/N: ${esc(p.serial||'—')}</div></div><span class="pill">${p.status==='stock'?'СКЛАД':'ПРОДАН'}</span></div>${p.sale?`<div class="meta">Продан ${esc(p.sale.date)} за ${rub(p.sale.price)} · расходы ${rub(p.sale.cost)}<br><b class="profit ${pr>=0?'green':'red'}">Прибыль: ${rub(pr)}</b></div>`:''}${p.phoneNotes?`<div class="meta">${esc(p.phoneNotes)}</div>`:''}<div class="rowbtn">${p.status==='stock'?`<button class="btn small" onclick="openSale(${p.id})">Продать</button>`:`<button class="btn small secondary" onclick="reopenPhone(${p.id})">Отменить продажу</button>`}<button class="btn small secondary" onclick="openPhoneForm(${p.id})">Изменить</button><button class="btn small danger" onclick="deletePhone(${p.id})">Удалить</button></div></div>`}).join('')}
+function openDebtForm(id=null){let f=debtDialog.querySelector('form');f.reset();debtId.value='';debtPaid.value=0;debtTitle.textContent=id?'Редактировать долг':'Новый долг';if(id){let d=db.debts.find(x=>x.id===id);if(!d)return;for(let [el,k] of [['debtPerson','person'],['debtDesc','desc'],['debtTotal','total'],['debtPaid','paid'],['debtDue','due'],['debtPhone','phoneId'],['debtNotes','notes']])document.getElementById(el).value=d[k]??'';debtId.value=id}debtDialog.showModal()}
+function saveDebt(e){e.preventDefault();let id=Number(debtId.value),total=Number(debtTotal.value),paid=Number(debtPaid.value||0);if(paid>total)return alert('Оплачено не может быть больше суммы');let d={id:id||db.nextDebt,person:debtPerson.value.trim(),desc:debtDesc.value.trim(),total,paid,due:debtDue.value,phoneId:debtPhone.value?Number(debtPhone.value):null,notes:debtNotes.value.trim()};if(id)db.debts=db.debts.map(x=>x.id===id?d:x);else{db.debts.push(d);db.nextDebt++}persist();closeDialog('debtDialog')}
+function payDebt(id){payDebtId.value=id;payAmount.value='';payDialog.showModal()}
+function addPayment(e){e.preventDefault();let d=db.debts.find(x=>x.id===Number(payDebtId.value)),n=Number(payAmount.value);if(!d||d.paid+n>d.total)return alert('Сумма больше остатка');d.paid+=n;persist();closeDialog('payDialog')}
+function deleteDebt(id){if(confirm('Удалить запись о долге?')){db.debts=db.debts.filter(x=>x.id!==id);persist()}}
+function renderDebts(){let remain=db.debts.reduce((s,d)=>s+d.total-d.paid,0);debtRemain.textContent=rub(remain);debtCount.textContent=db.debts.length;debtList.innerHTML=db.debts.length?db.debts.slice().sort((a,b)=>b.id-a.id).map(d=>`<div class="item"><div class="itemtop"><div><div class="itemname">#${d.id} · ${esc(d.person)}</div><div class="meta">${esc(d.desc)}<br>Сумма ${rub(d.total)} · оплачено ${rub(d.paid)}<br><b>Остаток: ${rub(d.total-d.paid)}</b> · срок ${esc(d.due||'не указан')} ${d.phoneId?'· телефон #'+d.phoneId:''}</div></div><span class="pill">${d.paid>=d.total?'ЗАКРЫТ':'АКТИВЕН'}</span></div>${d.notes?`<div class="meta">${esc(d.notes)}</div>`:''}<div class="rowbtn">${d.paid<d.total?`<button class="btn small" onclick="payDebt(${d.id})">＋ Оплата</button>`:''}<button class="btn small secondary" onclick="openDebtForm(${d.id})">Изменить</button><button class="btn small danger" onclick="deleteDebt(${d.id})">Удалить</button></div></div>`).join(''):'<div class="empty">Долгов пока нет</div>'}
+function render(){let stock=db.phones.filter(p=>p.status==='stock'),sold=db.phones.filter(p=>p.status==='sold'),revenue=sold.reduce((s,p)=>s+(p.sale?.price||0),0),cost=sold.reduce((s,p)=>s+p.buyPrice+p.extra+(p.sale?.cost||0),0),profit=revenue-cost,inventory=stock.reduce((s,p)=>s+p.buyPrice+p.extra,0);profitTotal.textContent=rub(profit);profit2.textContent=rub(profit);stockValue.textContent=rub(inventory);inventoryCost.textContent=rub(inventory);soldCost.textContent=rub(cost);revenueEl(revenue);soldCount.textContent=sold.length;stockCount.textContent=stock.length;let recent=db.phones.slice().sort((a,b)=>(b.sale?.date||b.buyDate).localeCompare(a.sale?.date||a.buyDate)).slice(0,5);document.getElementById('recent').innerHTML=recent.length?recent.map(p=>`<div class="meta" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(p.model)}</b> · ${p.status==='sold'?'Продажа '+rub(p.sale.price):'Покупка '+rub(p.buyPrice+p.extra)}</div>`).join(''):'<div class="empty">Добавь первую покупку</div>';salesBreakdown.innerHTML=`Всего аппаратов: ${db.phones.length}<br>Средняя прибыль на проданный аппарат: ${sold.length?rub(Math.round(profit/sold.length)):rub(0)}<br>Долги к получению: ${rub(db.debts.reduce((s,d)=>s+d.total-d.paid,0))}`;renderStock();renderDebts()}
+function revenueEl(n){document.getElementById('revenue').textContent=rub(n)}
+function csv(rows,name){let content='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportCSV(){let rows=[['ID','Модель','Память','Цвет','IMEI','Серийный номер','Дата покупки','Цена покупки','Доп. вложения','Статус','Дата продажи','Цена продажи','Расходы продажи','Прибыль','Заметки']];db.phones.forEach(p=>rows.push([p.id,p.model,p.memory,p.color,p.imei,p.serial,p.buyDate,p.buyPrice,p.extra,p.status,p.sale?.date,p.sale?.price,p.sale?.cost,p.sale?p.sale.price-p.buyPrice-p.extra-p.sale.cost:'',p.phoneNotes]));csv(rows,'V-TRADE_phones.csv')}
+function exportDebts(){let rows=[['ID','Клиент','Описание','Сумма','Оплачено','Остаток','Срок','Телефон ID','Заметки']];db.debts.forEach(d=>rows.push([d.id,d.person,d.desc,d.total,d.paid,d.total-d.paid,d.due,d.phoneId,d.notes]));csv(rows,'V-TRADE_debts.csv')}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='V-TRADE_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function restoreBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.phones)||!Array.isArray(x.debts))throw 0;if(confirm('Заменить текущие данные данными из копии?')){db=x;persist();alert('Копия восстановлена')}}catch(_){alert('Не удалось прочитать файл копии')}};r.readAsText(file);e.target.value=''}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
